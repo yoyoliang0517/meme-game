@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你的反應是哪張梗圖？｜梗圖情境小遊戲</title>
+  <style>
+    :root {
+      --bg: #fff9db;
+      --card: #ffffff;
+      --ink: #1e1e2e;
+      --yellow: #ffd43b;
+      --pink: #ff6b9d;
+      --blue: #4dabf7;
+      --orange: #ff922b;
+      --green: #51cf66;
+      --purple: #9775fa;
+      --border: 3px solid var(--ink);
+      --shadow: 6px 6px 0px var(--ink);
+      --shadow-sm: 3px 3px 0px var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#e9d8a6 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen {
+      display: none;
+      background: var(--card);
+      border: var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes bounceSelect {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* ================= 開始畫面 ================= */
+    .start-screen {
+      text-align: center;
+      padding: 44px 28px;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      background: var(--yellow);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+      transform: rotate(-2deg);
+    }
+
+    .game-title {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .game-title span {
+      background: linear-gradient(transparent 58%, #ffe066 58%);
+      padding: 0 4px;
+    }
+
+    .rules-box {
+      background: #f8f9fa;
+      border: var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin: 22px auto 30px;
+      max-width: 520px;
+      text-align: left;
+      line-height: 1.75;
+      font-size: 1rem;
+    }
+
+    .rules-box p + p {
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--pink);
+      color: #fff;
+      border: var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      padding: 14px 34px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--ink);
+      background: #ff548e;
+    }
+
+    .btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    /* ================= 題目畫面 ================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .chapter-campus { background: var(--blue); color: #fff; }
+    .chapter-parent { background: var(--orange); color: #fff; }
+    .chapter-love   { background: var(--pink); color: #fff; }
+
+    .progress-text {
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #e9ecef;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-box {
+      background: #fffbeb;
+      border: var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .question-text {
+      font-size: clamp(1.12rem, 2.8vw, 1.38rem);
+      font-weight: 800;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .option-card {
+      position: relative;
+      background: #fff;
+      border: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease, border-color 0.2s ease;
+      text-align: left;
+      padding: 0;
+    }
+
+    .option-card:hover:not(.disabled) {
+      transform: translateY(-3px);
+      box-shadow: 5px 6px 0px var(--ink);
+    }
+
+    .option-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #f1f3f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: block;
+    }
+
+    /* 滑鼠移上去時圖片放大效果 */
+    .option-card:hover:not(.disabled) .option-img-wrap img {
+      transform: scale(1.08);
+    }
+
+    .option-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 34px;
+      height: 34px;
+      background: var(--yellow);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: 2px 2px 0px var(--ink);
+      z-index: 2;
+    }
+
+    /* 選中與未選中特效 */
+    .option-card.selected {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.35), 5px 5px 0px var(--ink);
+      animation: bounceSelect 0.35s ease;
+    }
+
+    .option-card.selected .option-label {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .option-card.selected::after {
+      content: "✔ 就是這張！";
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: var(--ink);
+      color: var(--yellow);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+
+    .option-card.dimmed {
+      opacity: 0.45;
+      filter: grayscale(40%);
+      transform: scale(0.98);
+    }
+
+    .option-card.disabled {
+      cursor: default;
+    }
+
+    /* 評語與下一題區 */
+    .feedback-area {
+      display: none;
+      background: #f3f0ff;
+      border: var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-top: 8px;
+      animation: popIn 0.28s ease;
+    }
+
+    .feedback-area.show {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comment-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .comment-prefix {
+      display: inline-block;
+      background: var(--purple);
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .next-wrap {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-next {
+      background: var(--green);
+      color: var(--ink);
+      border: var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 10px 24px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-next:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    /* ================= 結算畫面 ================= */
+    .result-screen {
+      text-align: center;
+      padding: 40px 28px;
+    }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounceSelect 0.8s ease infinite alternate;
+    }
+
+    .result-subtitle {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .result-title-card {
+      display: inline-block;
+      background: var(--yellow);
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px 28px;
+      margin: 8px 0 20px;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      font-weight: 900;
+      transform: rotate(-1.5deg);
+    }
+
+    .result-desc {
+      max-width: 520px;
+      margin: 0 auto 28px;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      background: #f8f9fa;
+      border: var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    @media (max-width: 540px) {
+      .screen {
+        padding: 22px 16px;
+      }
+      .options-grid {
+        gap: 12px;
+      }
+      .option-label {
+        width: 28px;
+        height: 28px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-container">
+    <!-- 1. 開始畫面 -->
+    <section id="start-screen" class="screen start-screen active">
+      <div class="tag-pill">🔥 迷因反應力大考驗</div>
+      <h1 class="game-title">你的反應是<span>哪張梗圖</span>？</h1>
+      <div class="rules-box">
+        <p>📌 <strong>遊戲規則：</strong>共 <strong>10 道</strong>超真實崩潰情境，橫跨【校園篇】、【家長篇】與【愛情篇】。</p>
+        <p>🖼️ <strong>玩法說明：</strong>每一題選出最符合你當下內心戲的梗圖（A / B / C / D），解鎖專屬靈魂吐槽。</p>
+        <p>🏆 <strong>終極結算：</strong>完成 10 題後，系統將頒發一個專屬於你的迷因稱號！</p>
+      </div>
+      <button id="start-btn" class="btn-primary">🚀 開始測驗</button>
+    </section>
+
+    <!-- 2. 題目畫面 -->
+    <section id="quiz-screen" class="screen">
+      <div class="top-bar">
+        <span id="chapter-badge" class="chapter-badge chapter-campus">第一篇：校園篇</span>
+        <span id="progress-text" class="progress-text">第 1 / 10 題</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <h2 id="question-text" class="question-text"></h2>
+      </div>
+
+      <div id="options-grid" class="options-grid"></div>
+
+      <div id="feedback-area" class="feedback-area">
+        <div id="comment-text" class="comment-text"></div>
+        <div class="next-wrap">
+          <button id="next-btn" class="btn-next">下一題 ➔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 結算畫面 -->
+    <section id="result-screen" class="screen result-screen">
+      <div id="result-emoji" class="result-emoji">🏆</div>
+      <p class="result-subtitle">10 題全部完成！你的專屬迷因稱號是——</p>
+      <div id="result-title" class="result-title-card"></div>
+      <p id="result-desc" class="result-desc"></p>
+      <button id="restart-btn" class="btn-primary">🔄 再玩一次</button>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================
+     *  【梗圖檔案替換區】
+     *  之後拿到梗圖檔案時，只要修改每題 options 裡的 img 路徑即可！
+     *  例如：img: "images/q1_a.jpg" 或直接放圖片檔名 "q1_a.png"
+     * ============================================================
+     */
+    const questions = [
+      // ==================== 第一篇：校園篇 ====================
+      {
+        chapter: "第一篇：校園篇",
+        chapterClass: "chapter-campus",
+        question: "當文言文四個選項翻譯成白話文意思一模一樣，但老師說「B 比較符合作者心境」，而你差這題及格",
+        options: [
+          { label: "A", img: "images/q1_a.jpg", comment: "作者本人地下有知大概也在問：「我當年真的有想那麼多嗎？」" },
+          { label: "B", img: "images/q1_b.jpg", comment: "窗簾是藍色的，代表你的成績單也一片憂鬱的藍。" },
+          { label: "C", img: "images/q1_c.jpg", comment: "59 分與 60 分的距離，比古人跟你的距離還遙遠。" },
+          { label: "D", img: "images/q1_d.jpg", comment: "靈魂已出竅，現在只想穿越回古代把作者的筆折斷。" }
+        ]
+      },
+      {
+        chapter: "第一篇：校園篇",
+        chapterClass: "chapter-campus",
+        question: "當學霸們在討論答案是1還是2，但你寫了67± √997",
+        options: [
+          { label: "A", img: "images/q2_a.jpg", comment: "沒事，至少你的答案看起來比他們的更有學術氣息。" },
+          { label: "B", img: "images/q2_b.jpg", comment: "安靜收起考卷，假裝自己寫的是進階微積分版本。" },
+          { label: "C", img: "images/q2_c.jpg", comment: "你不是算錯，你只是不小心打開了平行宇宙的數學題。" },
+          { label: "D", img: "images/q2_d.jpg", comment: "只要我不尷尬，尷尬的就是出題老師（才怪）。" }
+        ]
+      },
+      {
+        chapter: "第一篇：校園篇",
+        chapterClass: "chapter-campus",
+        question: "當一個不熟的同學朝你揮手，基於禮貌你也向他招手，結果發現他是跟你後面的打招呼",
+        options: [
+          { label: "A", img: "images/q3_a.jpg", comment: "順勢把手舉高撥一下頭髮，假裝剛剛只是在做伸展操。" },
+          { label: "B", img: "images/q3_b.jpg", comment: "恭喜解鎖「原地社會性死亡」成就，這段記憶會在十年後睡前重播。" },
+          { label: "C", img: "images/q3_c.jpg", comment: "立刻轉學、改名、搬去火星，這是唯一的解決方案。" },
+          { label: "D", img: "images/q3_d.jpg", comment: "腳趾已經在鞋底摳出一棟三房兩廳加車位了。" }
+        ]
+      },
+      {
+        chapter: "第一篇：校園篇",
+        chapterClass: "chapter-campus",
+        question: "當你上課分心被老師叫起來回答問題，這時你向朋友求助，結果每個人給你的答案都不一樣",
+        options: [
+          { label: "A", img: "images/q4_a.jpg", comment: "這哪是隊友，這根本是四個方向的內鬼！" },
+          { label: "B", img: "images/q4_b.jpg", comment: "乾脆把四個答案念成一首 Rap，總有一個會蒙中。" },
+          { label: "C", img: "images/q4_c.jpg", comment: "從今天起，友誼的小船正式在課堂上沉沒。" },
+          { label: "D", img: "images/q4_d.jpg", comment: "老師在看你，朋友在演你，而你只想原地蒸發。" }
+        ]
+      },
+
+      // ==================== 第二篇：家長篇 ====================
+      {
+        chapter: "第二篇：家長篇",
+        chapterClass: "chapter-parent",
+        question: "當你騙家長說在寫作業結果你在看手機，家長走進來抓包",
+        options: [
+          { label: "A", img: "images/q5_a.jpg", comment: "「我在查單字！」——這是人類史上最脆弱的辯解。" },
+          { label: "B", img: "images/q5_b.jpg", comment: "空氣瞬間凝固，你甚至聽得到自己心跳的 BGM。" },
+          { label: "C", img: "images/q5_c.jpg", comment: "手速再快也快不過家長無聲開門的忍術。" },
+          { label: "D", img: "images/q5_d.jpg", comment: "表面鎮定微笑，內心已經開始寫手機的告別式。" }
+        ]
+      },
+      {
+        chapter: "第二篇：家長篇",
+        chapterClass: "chapter-parent",
+        question: "當家長讓你去做一件你正打算去做的事",
+        options: [
+          { label: "A", img: "images/q6_a.jpg", comment: "原本 100% 的行動力，瞬間歸零甚至變成負數。" },
+          { label: "B", img: "images/q6_b.jpg", comment: "「我本來就要去了，但現在你一講我就不想動了！」" },
+          { label: "C", img: "images/q6_c.jpg", comment: "這就是傳說中的叛逆期量子力學：一被觀測就改變狀態。" },
+          { label: "D", img: "images/q6_d.jpg", comment: "明明是同件事，自己做叫自律，被唸才做叫屈服！" }
+        ]
+      },
+      {
+        chapter: "第二篇：家長篇",
+        chapterClass: "chapter-parent",
+        question: "當你和家長吵架，把自己鎖在房間決定這次絕對不道歉，結果晚餐的香味一直飄進來",
+        options: [
+          { label: "A", img: "images/q7_a.jpg", comment: "尊嚴可以慢慢撿，但那道菜涼了就不好吃了。" },
+          { label: "B", img: "images/q7_b.jpg", comment: "肚子已經背叛了你的骨氣，正在瘋狂敲門投降。" },
+          { label: "C", img: "images/q7_c.jpg", comment: "假裝出來倒水，然後「順便」坐上餐桌，完美台階！" },
+          { label: "D", img: "images/q7_d.jpg", comment: "沒事，我只是為了不浪費食物才出房門的，絕不是屈服。" }
+        ]
+      },
+
+      // ==================== 第三篇：愛情篇 ====================
+      {
+        chapter: "第三篇：愛情篇",
+        chapterClass: "chapter-love",
+        question: "當你偷看前任的限動不小心忘記切小帳",
+        options: [
+          { label: "A", img: "images/q8_a.jpg", comment: "立刻封鎖、刪帳號、把手機丟進馬桶，三秒完成一條龍。" },
+          { label: "B", img: "images/q8_b.jpg", comment: "沒事，就當作不小心滑到，順便展現大度（手卻在發抖）。" },
+          { label: "C", img: "images/q8_c.jpg", comment: "為什麼 IG 到現在還沒有「撤回觀看紀錄」的付費功能！" },
+          { label: "D", img: "images/q8_d.jpg", comment: "那一瞬間，你比被老師抓包看手機還要絕望十倍。" }
+        ]
+      },
+      {
+        chapter: "第三篇：愛情篇",
+        chapterClass: "chapter-love",
+        question: "當你暗戀crush兩年終於決定要在12/18表白時，看到他發摯友這天是他跟你閨蜜在一起的一週年",
+        options: [
+          { label: "A", img: "images/q9_a.jpg", comment: "八點檔編劇都不敢這樣寫，而你竟然是免費觀眾席第一排。" },
+          { label: "B", img: "images/q9_b.jpg", comment: "恭喜你，一秒省下表白台詞，還順便看清兩個人。" },
+          { label: "C", img: "images/q9_c.jpg", comment: "小丑竟是我自己，還是全場唯一沒拿到劇本的那種。" },
+          { label: "D", img: "images/q9_d.jpg", comment: "把手機螢幕關掉深呼吸——沒事，至少你還在摯友名單裡（更痛了）。" }
+        ]
+      },
+      {
+        chapter: "第三篇：愛情篇",
+        chapterClass: "chapter-love",
+        question: "當你單身15年的姐妹，突然在限動裡發了異性",
+        options: [
+          { label: "A", img: "images/q10_a.jpg", comment: "三秒內截圖丟進群組：「給我在五分鐘內交代清楚他是誰！」" },
+          { label: "B", img: "images/q10_b.jpg", comment: "說好一起當快樂單身狗，結果你偷偷背著我上岸了？！" },
+          { label: "C", img: "images/q10_c.jpg", comment: "放大十倍檢查背景、手錶、倒影，瞬間化身名偵探柯南。" },
+          { label: "D", img: "images/q10_d.jpg", comment: "既替她開心又覺得被背叛，現在立刻需要一場三小時的八卦會議。" }
+        ]
+      }
+    ];
+
+    // 隨機結算稱號庫（配合校園／家長／愛情梗圖情境）
+    const resultTitles = [
+      {
+        emoji: "🎭",
+        title: "內心戲影帝／影后",
+        desc: "不管是被老師點名、被家長抓包還是吃瓜現場，你的臉上永遠波瀾不驚，但內心的梗圖彈幕已經刷滿整座宇宙！"
+      },
+      {
+        emoji: "🤡",
+        title: "社死現場倖存大師",
+        desc: "揮錯手、忘切小帳、答案算成根號 997 都打不倒你！你擁有把任何大型社死現場轉化成絕佳笑料的超能力。"
+      },
+      {
+        emoji: "🍗",
+        title: "嘴硬心軟的飯桌外交官",
+        desc: "上一秒才發誓絕不低頭，下一秒就被晚餐香味收服。你是深諳「留得青山在，不怕沒飯吃」的實務派迷因大師。"
+      },
+      {
+        emoji: "🔍",
+        title: "限動吃瓜特級偵探",
+        desc: "從閨蜜限動到前任動態，沒有任何蛛絲馬跡逃得過你的雙眼。建議下次偷看前記得先檢查三次有沒有切小帳！"
+      },
+      {
+        emoji: "📚",
+        title: "文言文與數學的雙重受害者",
+        desc: "你在校園修羅場歷經滄桑，深知「B 比較符合作者心境」與「隊友亂給答案」的痛，是全班最需要梗圖續命的靈魂。"
+      },
+      {
+        emoji: "⚡",
+        title: "人間清醒迷因發電機",
+        desc: "你的每一次反應都精準踩在笑點上！生活偶爾很荒謬，但只要腦中存夠梗圖，就沒有過不去的尷尬關卡。"
+      }
+    ];
+
+    // 狀態管理
+    let currentIndex = 0;
+    let answered = false;
+
+    // DOM 元素
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const chapterBadge = document.getElementById("chapter-badge");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const questionText = document.getElementById("question-text");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackArea = document.getElementById("feedback-area");
+    const commentText = document.getElementById("comment-text");
+    const nextBtn = document.getElementById("next-btn");
+
+    const resultEmoji = document.getElementById("result-emoji");
+    const resultTitle = document.getElementById("result-title");
+    const resultDesc = document.getElementById("result-desc");
+
+    // 產生尚未放圖時的可愛佔位 SVG（方便先測試版面與流程）
+    function getPlaceholderSVG(qNum, label, path) {
+      const colors = { A: "#ffe066", B: "#a5d8ff", C: "#ffc9c9", D: "#b2f2bb" };
+      const bg = colors[label] || "#eee";
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+          <rect width="400" height="300" fill="${bg}"/>
+          <rect x="14" y="14" width="372" height="272" rx="16" fill="none" stroke="#1e1e2e" stroke-width="4" stroke-dasharray="10 8"/>
+          <text x="200" y="128" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="900" fill="#1e1e2e">梗圖 ${label}</text>
+          <text x="200" y="168" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#495057">第 ${qNum} 題圖片位置</text>
+          <text x="200" y="198" text-anchor="middle" font-family="monospace" font-size="14" fill="#495057">${path}</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function showScreen(target) {
+      [startScreen, quizScreen, resultScreen].forEach((s) => s.classList.remove("active"));
+      // 重新觸發切換動畫
+      void target.offsetWidth;
+      target.classList.add("active");
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      const qNum = currentIndex + 1;
+
+      // 更新頂部章節與進度條
+      chapterBadge.textContent = q.chapter;
+      chapterBadge.className = `chapter-badge ${q.chapterClass}`;
+      progressText.textContent = `第 ${qNum} / ${questions.length} 題`;
+      progressFill.style.width = `${(qNum / questions.length) * 100}%`;
+
+      // 更新題目文字
+      questionText.textContent = q.question;
+
+      // 重置評語區
+      feedbackArea.classList.remove("show");
+      nextBtn.textContent = qNum === questions.length ? "查看結算稱號 🎉" : "下一題 ➔";
+
+      // 產生 4 張梗圖選項
+      optionsGrid.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+
+        const img = document.createElement("img");
+        img.src = opt.img;
+        img.alt = `選項 ${opt.label}`;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = getPlaceholderSVG(qNum, opt.label, opt.img);
+        };
+
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "option-img-wrap";
+        imgWrap.appendChild(img);
+
+        const badge = document.createElement("span");
+        badge.className = "option-label";
+        badge.textContent = opt.label;
+
+        btn.appendChild(badge);
+        btn.appendChild(imgWrap);
+
+        btn.addEventListener("click", () => handleSelect(idx, btn, opt));
+        optionsGrid.appendChild(btn);
+      });
+
+      // 觸發題目區微小過場動畫
+      quizScreen.style.animation = "none";
+      void quizScreen.offsetWidth;
+      quizScreen.style.animation = "popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
+    }
+
+    function handleSelect(selectedIdx, selectedCard, opt) {
+      if (answered) return;
+      answered = true;
+
+      const allCards = optionsGrid.querySelectorAll(".option-card");
+      allCards.forEach((card, idx) => {
+        card.classList.add("disabled");
+        if (idx === selectedIdx) {
+          card.classList.add("selected");
+        } else {
+          card.classList.add("dimmed");
+        }
+      });
+
+      commentText.innerHTML = `<span class="comment-prefix">迷因評語</span>${opt.comment}`;
+      feedbackArea.classList.add("show");
+    }
+
+    function showResult() {
+      const picked = resultTitles[Math.floor(Math.random() * resultTitles.length)];
+      resultEmoji.textContent = picked.emoji;
+      resultTitle.textContent = picked.title;
+      resultDesc.textContent = picked.desc;
+
+      showScreen(resultScreen);
+      startConfetti();
+    }
+
+    // ================= 結算彩帶特效 (Canvas) =================
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiFrameId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti() {
+      stopConfetti();
+      const colors = ["#ffd43b", "#ff6b9d", "#4dabf7", "#51cf66", "#ff922b", "#9775fa"];
+      confettiPieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3.2 + 2,
+        speedX: Math.random() * 2 - 1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 8 - 4
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiPieces.forEach((p) => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiFrameId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiFrameId) {
+        cancelAnimationFrame(confettiFrameId);
+        confettiFrameId = null;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // ================= 按鈕事件 =================
+    document.getElementById("start-btn").addEventListener("click", () => {
+      currentIndex = 0;
+      stopConfetti();
+      showScreen(quizScreen);
+      renderQuestion();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      currentIndex = 0;
+      stopConfetti();
+      showScreen(startScreen);
+    });
+  </script>
+</body>
+</html>
