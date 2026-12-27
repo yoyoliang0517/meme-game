@@ -496,9 +496,10 @@
   <script>
     /**
      * ============================================================
-     *  【梗圖檔案替換區】
-     *  之後拿到梗圖檔案時，只要修改每題 options 裡的 img 路徑即可！
-     *  例如：img: "images/q1_a.jpg" 或直接放圖片檔名 "q1_a.png"
+     *  【梗圖檔案替換區（免資料夾版）】
+     *  請直接將圖片上傳到與 index.html 同一層（最外層）。
+     *  若實際檔名或副檔名（例如 .JPG、.jpeg、.png）不同，
+     *  請將下方 options 內的 img 文字改為完全一致（區分大小寫）。
      * ============================================================
      */
     const questions = [
@@ -508,10 +509,10 @@
         chapterClass: "chapter-campus",
         question: "當文言文四個選項翻譯成白話文意思一模一樣，但老師說「B 比較符合作者心境」，而你差這題及格",
         options: [
-          { label: "A", img: "images/q1_a.jpg", comment: "作者本人地下有知大概也在問：「我當年真的有想那麼多嗎？」" },
-          { label: "B", img: "images/q1_b.jpg", comment: "窗簾是藍色的，代表你的成績單也一片憂鬱的藍。" },
-          { label: "C", img: "images/q1_c.jpg", comment: "59 分與 60 分的距離，比古人跟你的距離還遙遠。" },
-          { label: "D", img: "images/q1_d.jpg", comment: "靈魂已出竅，現在只想穿越回古代把作者的筆折斷。" }
+          { label: "A", img: "q1_a.jpg", comment: "作者本人地下有知大概也在問：「我當年真的有想那麼多嗎？」" },
+          { label: "B", img: "q1_b.jpg", comment: "窗簾是藍色的，代表你的成績單也一片憂鬱的藍。" },
+          { label: "C", img: "q1_c.jpg", comment: "59 分與 60 分的距離，比古人跟你的距離還遙遠。" },
+          { label: "D", img: "q1_d.jpg", comment: "靈魂已出竅，現在只想穿越回古代把作者的筆折斷。" }
         ]
       },
       {
@@ -519,10 +520,10 @@
         chapterClass: "chapter-campus",
         question: "當學霸們在討論答案是1還是2，但你寫了67± √997",
         options: [
-          { label: "A", img: "images/q2_a.jpg", comment: "沒事，至少你的答案看起來比他們的更有學術氣息。" },
-          { label: "B", img: "images/q2_b.jpg", comment: "安靜收起考卷，假裝自己寫的是進階微積分版本。" },
-          { label: "C", img: "images/q2_c.jpg", comment: "你不是算錯，你只是不小心打開了平行宇宙的數學題。" },
-          { label: "D", img: "images/q2_d.jpg", comment: "只要我不尷尬，尷尬的就是出題老師（才怪）。" }
+          { label: "A", img: "q2_a.jpg", comment: "沒事，至少你的答案看起來比他們的更有學術氣息。" },
+          { label: "B", img: "q2_b.jpg", comment: "安靜收起考卷，假裝自己寫的是進階微積分版本。" },
+          { label: "C", img: "q2_c.jpg", comment: "你不是算錯，你只是不小心打開了平行宇宙的數學題。" },
+          { label: "D", img: "q2_d.jpg", comment: "只要我不尷尬，尷尬的就是出題老師（才怪）。" }
         ]
       },
       {
@@ -530,10 +531,10 @@
         chapterClass: "chapter-campus",
         question: "當一個不熟的同學朝你揮手，基於禮貌你也向他招手，結果發現他是跟你後面的打招呼",
         options: [
-          { label: "A", img: "images/q3_a.jpg", comment: "順勢把手舉高撥一下頭髮，假裝剛剛只是在做伸展操。" },
-          { label: "B", img: "images/q3_b.jpg", comment: "恭喜解鎖「原地社會性死亡」成就，這段記憶會在十年後睡前重播。" },
-          { label: "C", img: "images/q3_c.jpg", comment: "立刻轉學、改名、搬去火星，這是唯一的解決方案。" },
-          { label: "D", img: "images/q3_d.jpg", comment: "腳趾已經在鞋底摳出一棟三房兩廳加車位了。" }
+          { label: "A", img: "q3_a.jpg", comment: "順勢把手舉高撥一下頭髮，假裝剛剛只是在做伸展操。" },
+          { label: "B", img: "q3_b.jpg", comment: "恭喜解鎖「原地社會性死亡」成就，這段記憶會在十年後睡前重播。" },
+          { label: "C", img: "q3_c.jpg", comment: "立刻轉學、改名、搬去火星，這是唯一的解決方案。" },
+          { label: "D", img: "q3_d.jpg", comment: "腳趾已經在鞋底摳出一棟三房兩廳加車位了。" }
         ]
       },
       {
@@ -541,10 +542,10 @@
         chapterClass: "chapter-campus",
         question: "當你上課分心被老師叫起來回答問題，這時你向朋友求助，結果每個人給你的答案都不一樣",
         options: [
-          { label: "A", img: "images/q4_a.jpg", comment: "這哪是隊友，這根本是四個方向的內鬼！" },
-          { label: "B", img: "images/q4_b.jpg", comment: "乾脆把四個答案念成一首 Rap，總有一個會蒙中。" },
-          { label: "C", img: "images/q4_c.jpg", comment: "從今天起，友誼的小船正式在課堂上沉沒。" },
-          { label: "D", img: "images/q4_d.jpg", comment: "老師在看你，朋友在演你，而你只想原地蒸發。" }
+          { label: "A", img: "q4_a.jpg", comment: "這哪是隊友，這根本是四個方向的內鬼！" },
+          { label: "B", img: "q4_b.jpg", comment: "乾脆把四個答案念成一首 Rap，總有一個會蒙中。" },
+          { label: "C", img: "q4_c.jpg", comment: "從今天起，友誼的小船正式在課堂上沉沒。" },
+          { label: "D", img: "q4_d.jpg", comment: "老師在看你，朋友在演你，而你只想原地蒸發。" }
         ]
       },
 
@@ -554,10 +555,10 @@
         chapterClass: "chapter-parent",
         question: "當你騙家長說在寫作業結果你在看手機，家長走進來抓包",
         options: [
-          { label: "A", img: "images/q5_a.jpg", comment: "「我在查單字！」——這是人類史上最脆弱的辯解。" },
-          { label: "B", img: "images/q5_b.jpg", comment: "空氣瞬間凝固，你甚至聽得到自己心跳的 BGM。" },
-          { label: "C", img: "images/q5_c.jpg", comment: "手速再快也快不過家長無聲開門的忍術。" },
-          { label: "D", img: "images/q5_d.jpg", comment: "表面鎮定微笑，內心已經開始寫手機的告別式。" }
+          { label: "A", img: "q5_a.jpg", comment: "「我在查單字！」——這是人類史上最脆弱的辯解。" },
+          { label: "B", img: "q5_b.jpg", comment: "空氣瞬間凝固，你甚至聽得到自己心跳的 BGM。" },
+          { label: "C", img: "q5_c.jpg", comment: "手速再快也快不過家長無聲開門的忍術。" },
+          { label: "D", img: "q5_d.jpg", comment: "表面鎮定微笑，內心已經開始寫手機的告別式。" }
         ]
       },
       {
@@ -565,10 +566,10 @@
         chapterClass: "chapter-parent",
         question: "當家長讓你去做一件你正打算去做的事",
         options: [
-          { label: "A", img: "images/q6_a.jpg", comment: "原本 100% 的行動力，瞬間歸零甚至變成負數。" },
-          { label: "B", img: "images/q6_b.jpg", comment: "「我本來就要去了，但現在你一講我就不想動了！」" },
-          { label: "C", img: "images/q6_c.jpg", comment: "這就是傳說中的叛逆期量子力學：一被觀測就改變狀態。" },
-          { label: "D", img: "images/q6_d.jpg", comment: "明明是同件事，自己做叫自律，被唸才做叫屈服！" }
+          { label: "A", img: "q6_a.jpg", comment: "原本 100% 的行動力，瞬間歸零甚至變成負數。" },
+          { label: "B", img: "q6_b.jpg", comment: "「我本來就要去了，但現在你一講我就不想動了！」" },
+          { label: "C", img: "q6_c.jpg", comment: "這就是傳說中的叛逆期量子力學：一被觀測就改變狀態。" },
+          { label: "D", img: "q6_d.jpg", comment: "明明是同件事，自己做叫自律，被唸才做叫屈服！" }
         ]
       },
       {
@@ -576,10 +577,10 @@
         chapterClass: "chapter-parent",
         question: "當你和家長吵架，把自己鎖在房間決定這次絕對不道歉，結果晚餐的香味一直飄進來",
         options: [
-          { label: "A", img: "images/q7_a.jpg", comment: "尊嚴可以慢慢撿，但那道菜涼了就不好吃了。" },
-          { label: "B", img: "images/q7_b.jpg", comment: "肚子已經背叛了你的骨氣，正在瘋狂敲門投降。" },
-          { label: "C", img: "images/q7_c.jpg", comment: "假裝出來倒水，然後「順便」坐上餐桌，完美台階！" },
-          { label: "D", img: "images/q7_d.jpg", comment: "沒事，我只是為了不浪費食物才出房門的，絕不是屈服。" }
+          { label: "A", img: "q7_a.jpg", comment: "尊嚴可以慢慢撿，但那道菜涼了就不好吃了。" },
+          { label: "B", img: "q7_b.jpg", comment: "肚子已經背叛了你的骨氣，正在瘋狂敲門投降。" },
+          { label: "C", img: "q7_c.jpg", comment: "假裝出來倒水，然後「順便」坐上餐桌，完美台階！" },
+          { label: "D", img: "q7_d.jpg", comment: "沒事，我只是為了不浪費食物才出房門的，絕不是屈服。" }
         ]
       },
 
@@ -589,10 +590,10 @@
         chapterClass: "chapter-love",
         question: "當你偷看前任的限動不小心忘記切小帳",
         options: [
-          { label: "A", img: "images/q8_a.jpg", comment: "立刻封鎖、刪帳號、把手機丟進馬桶，三秒完成一條龍。" },
-          { label: "B", img: "images/q8_b.jpg", comment: "沒事，就當作不小心滑到，順便展現大度（手卻在發抖）。" },
-          { label: "C", img: "images/q8_c.jpg", comment: "為什麼 IG 到現在還沒有「撤回觀看紀錄」的付費功能！" },
-          { label: "D", img: "images/q8_d.jpg", comment: "那一瞬間，你比被老師抓包看手機還要絕望十倍。" }
+          { label: "A", img: "q8_a.jpg", comment: "立刻封鎖、刪帳號、把手機丟進馬桶，三秒完成一條龍。" },
+          { label: "B", img: "q8_b.jpg", comment: "沒事，就當作不小心滑到，順便展現大度（手卻在發抖）。" },
+          { label: "C", img: "q8_c.jpg", comment: "為什麼 IG 到現在還沒有「撤回觀看紀錄」的付費功能！" },
+          { label: "D", img: "q8_d.jpg", comment: "那一瞬間，你比被老師抓包看手機還要絕望十倍。" }
         ]
       },
       {
@@ -600,10 +601,10 @@
         chapterClass: "chapter-love",
         question: "當你暗戀crush兩年終於決定要在12/18表白時，看到他發摯友這天是他跟你閨蜜在一起的一週年",
         options: [
-          { label: "A", img: "images/q9_a.jpg", comment: "八點檔編劇都不敢這樣寫，而你竟然是免費觀眾席第一排。" },
-          { label: "B", img: "images/q9_b.jpg", comment: "恭喜你，一秒省下表白台詞，還順便看清兩個人。" },
-          { label: "C", img: "images/q9_c.jpg", comment: "小丑竟是我自己，還是全場唯一沒拿到劇本的那種。" },
-          { label: "D", img: "images/q9_d.jpg", comment: "把手機螢幕關掉深呼吸——沒事，至少你還在摯友名單裡（更痛了）。" }
+          { label: "A", img: "q9_a.jpg", comment: "八點檔編劇都不敢這樣寫，而你竟然是免費觀眾席第一排。" },
+          { label: "B", img: "q9_b.jpg", comment: "恭喜你，一秒省下表白台詞，還順便看清兩個人。" },
+          { label: "C", img: "q9_c.jpg", comment: "小丑竟是我自己，還是全場唯一沒拿到劇本的那種。" },
+          { label: "D", img: "q9_d.jpg", comment: "把手機螢幕關掉深呼吸——沒事，至少你還在摯友名單裡（更痛了）。" }
         ]
       },
       {
@@ -611,10 +612,10 @@
         chapterClass: "chapter-love",
         question: "當你單身15年的姐妹，突然在限動裡發了異性",
         options: [
-          { label: "A", img: "images/q10_a.jpg", comment: "三秒內截圖丟進群組：「給我在五分鐘內交代清楚他是誰！」" },
-          { label: "B", img: "images/q10_b.jpg", comment: "說好一起當快樂單身狗，結果你偷偷背著我上岸了？！" },
-          { label: "C", img: "images/q10_c.jpg", comment: "放大十倍檢查背景、手錶、倒影，瞬間化身名偵探柯南。" },
-          { label: "D", img: "images/q10_d.jpg", comment: "既替她開心又覺得被背叛，現在立刻需要一場三小時的八卦會議。" }
+          { label: "A", img: "q10_a.jpg", comment: "三秒內截圖丟進群組：「給我在五分鐘內交代清楚他是誰！」" },
+          { label: "B", img: "q10_b.jpg", comment: "說好一起當快樂單身狗，結果你偷偷背著我上岸了？！" },
+          { label: "C", img: "q10_c.jpg", comment: "放大十倍檢查背景、手錶、倒影，瞬間化身名偵探柯南。" },
+          { label: "D", img: "q10_d.jpg", comment: "既替她開心又覺得被背叛，現在立刻需要一場三小時的八卦會議。" }
         ]
       }
     ];
